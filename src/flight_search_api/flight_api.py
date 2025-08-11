@@ -27,14 +27,20 @@ def search_flights(destination, departure_date, origin="JFK"):
         search = GoogleSearch(params)
         response = search.get_dict()
 
-        all_flights = response.get("best_flights", []) + response.get("other_flights", [])
+        all_flights = response.get("best_flights", []) + response.get(
+            "other_flights", []
+        )
 
         flight_options = []
         for flight in all_flights[:2]:  # Limit to 2 results
             if "flights" not in flight or not flight["flights"]:
                 continue
 
-            segment = flight["flights"][0]  # Taking the first segment for simplicity (assuming non-stop or primary leg)
+            segment = flight[
+                "flights"
+            ][
+                0
+            ]  # Taking the first segment for simplicity (assuming non-stop or primary leg)
 
             airline = segment.get("airline", "Unknown")
             price = round(float(flight.get("price", 0)), 2)
@@ -66,6 +72,6 @@ if __name__ == "__main__":
     flights = search_flights(
         destination=to_icao("Paris"),  # Paris Charles de Gaulle Airport
         departure_date="2025-08-15",  # Example date
-        origin="JFK"  # New York John F. Kennedy International Airport
+        origin="JFK",  # New York John F. Kennedy International Airport
     )
     print(flights)

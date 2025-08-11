@@ -11,8 +11,8 @@ from final_recommendations.final_recommendations import get_final_recommendation
 from typing import Annotated
 from langgraph.channels import AnyValue
 from pprint import pprint
-from datetime import datetime, timedelta
-
+from datetime import datetime
+import concurrent.futures
 
 
 # Define the state as a Pydantic BaseModel
@@ -52,30 +52,93 @@ def parse_input_node(state: TravelState) -> TravelState:
 workflow.add_node("parse_input", parse_input_node)
 
 
-def search_flights_node(state: TravelState) -> TravelState:
-    flight_options = search_flights(
-        to_icao(state.destination), state.departure_date, state.origin
+def search_flights_task(destination: str, departure_date: str, origin: str) -> list:
+    """Threaded flight search task"""
+    try:
+        return search_flights(to_icao(destination), departure_date, origin)
+    except Exception as e:
+        print(f"Error searching flights: {e}")
+        return []
+
+
+def search_hotels_task(destination: str, departure_date: str, days: int) -> list:
+    """Threaded hotel search task"""
+    try:
+        return search_hotels(
+            destination, datetime.strptime(departure_date, "%Y-%m-%d"), days
+        )
+    except Exception as e:
+        print(f"Error searching hotels: {e}")
+        return []
+
+
+def search_activities_task(destination: str, days: int, budget: float) -> list:
+    """Threaded activity search task"""
+    try:
+        budget_per_day = budget / days if days > 0 else budget
+        return get_activity_options(
+            destination,
+            days,
+            n=2,
+            traveler_type="mid-range",
+            budget_per_day=budget_per_day,
+        )
+    except Exception as e:
+        print(f"Error searching activities: {e}")
+        return []
+
+
+def search_all_concurrent_node(state: TravelState) -> TravelState:
+    """
+    Concurrent search node that runs flight, hotel, and activity searches in parallel
+    """
+    # Use ThreadPoolExecutor to run searches concurrently
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        # Submit all search tasks
+        flight_future = executor.submit(
+            search_flights_task, state.destination, state.departure_date, state.origin
+        )
+
+        hotel_future = executor.submit(
+            search_hotels_task, state.destination, state.departure_date, state.days
+        )
+
+        activity_future = executor.submit(
+            search_activities_task, state.destination, state.days, state.budget
+        )
+
+        # Wait for all tasks to complete and get results
+        try:
+            flight_options = flight_future.result(timeout=30)  # 30 second timeout
+            hotel_options = hotel_future.result(timeout=30)
+            activity_options = activity_future.result(timeout=30)
+        except concurrent.futures.TimeoutError:
+            print("Warning: Some search operations timed out")
+            # Get partial results
+            flight_options = flight_future.result() if flight_future.done() else []
+            hotel_options = hotel_future.result() if hotel_future.done() else []
+            activity_options = (
+                activity_future.result() if activity_future.done() else []
+            )
+        except Exception as e:
+            print(f"Error in concurrent search: {e}")
+            flight_options = []
+            hotel_options = []
+            activity_options = []
+
+    # Update state with all results
+    return TravelState(
+        **{
+            **state.model_dump(),
+            "flight_options": flight_options,
+            "hotel_options": hotel_options,
+            "activity_options": activity_options,
+        }
     )
-    return TravelState(**{**state.model_dump(), "flight_options": flight_options})
 
 
-workflow.add_node("search_flights", search_flights_node)
-
-
-def search_hotels_node(state: TravelState) -> TravelState:
-    hotel_options = search_hotels(state.destination, datetime.strptime(state.departure_date,'%Y-%m-%d'), state.days)
-    return TravelState(**{**state.model_dump(), "hotel_options": hotel_options})
-
-
-workflow.add_node("search_hotels", search_hotels_node)
-
-
-def search_activities_node(state: TravelState) -> TravelState:
-    activity_options = get_activity_options(state.destination, state.days, n=2, traveler_type="mid-range", budget_per_day=state.budget / state.days)
-    return TravelState(**{**state.model_dump(), "activity_options": activity_options})
-
-
-workflow.add_node("search_activities", search_activities_node)
+# Add the concurrent search node
+workflow.add_node("search_all_concurrent", search_all_concurrent_node)
 
 
 def filter_budget_node(state: TravelState) -> TravelState:
@@ -118,13 +181,12 @@ def get_final_recommendations_node(state: TravelState) -> TravelState:
 
 workflow.add_node("get_final_recommendations", get_final_recommendations_node)
 
-
-# Define edges
+# Define edges - updated to use the concurrent search node
 workflow.add_edge(START, "parse_input")
-workflow.add_edge("parse_input", "search_flights")
-workflow.add_edge("search_flights", "search_hotels")
-workflow.add_edge("search_hotels", "search_activities")
-workflow.add_edge("search_activities", "filter_budget")
+workflow.add_edge(
+    "parse_input", "search_all_concurrent"
+)  # Single concurrent search step
+workflow.add_edge("search_all_concurrent", "filter_budget")
 workflow.add_edge("filter_budget", "optimize_duration")
 workflow.add_edge("optimize_duration", "get_best_combinations")
 workflow.add_edge("get_best_combinations", "get_final_recommendations")
@@ -135,6 +197,8 @@ app = workflow.compile()
 
 # Example usage with initial state
 if __name__ == "__main__":
+    import time
+
     initial_state = TravelState(
         origin="New York",
         destination="Paris",
@@ -142,9 +206,14 @@ if __name__ == "__main__":
         days=5,
         budget=20000,
     )
-    result = app.invoke(initial_state)
 
-    print("Best Combinations:")
+    # Time the execution to see the performance improvement
+    start_time = time.time()
+    result = app.invoke(initial_state)
+    end_time = time.time()
+
+    print(f"Total execution time: {end_time - start_time:.2f} seconds")
+    print("\nBest Combinations:")
     pprint(result["best_combinations"])
     print("\nFinal Recommendations:")
     pprint(result["final_recommendations"])
