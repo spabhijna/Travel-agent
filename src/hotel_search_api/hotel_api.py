@@ -4,6 +4,7 @@ from serpapi import GoogleSearch
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
 
+
 def search_hotels(city, check_in_date, days=5, adults=1):
     """
     Search for hotels in a specified city using SerpAPI.
@@ -27,9 +28,11 @@ def search_hotels(city, check_in_date, days=5, adults=1):
         return None
 
     # Define dynamic dates
-    check_in_date_str = check_in_date.strftime('%Y-%m-%d')
-    check_out_date = (check_in_date + timedelta(days=days)).strftime('%Y-%m-%d')
-    print(f"Searching for hotels in {city} with check-in date: {check_in_date_str} and check-out date: {check_out_date}\n")
+    check_in_date_str = check_in_date.strftime("%Y-%m-%d")
+    check_out_date = (check_in_date + timedelta(days=days)).strftime("%Y-%m-%d")
+    print(
+        f"Searching for hotels in {city} with check-in date: {check_in_date_str} and check-out date: {check_out_date}\n"
+    )
 
     # Set up search parameters
     params = {
@@ -38,7 +41,7 @@ def search_hotels(city, check_in_date, days=5, adults=1):
         "check_in_date": check_in_date_str,
         "check_out_date": check_out_date,
         "adults": adults,
-        "api_key": SERPAPI_API_KEY
+        "api_key": SERPAPI_API_KEY,
     }
 
     try:
@@ -60,7 +63,9 @@ def search_hotels(city, check_in_date, days=5, adults=1):
                 if isinstance(price_per_night, str) and price_per_night != "N/A":
                     # Remove currency symbols and convert to float
                     try:
-                        price_value = float(''.join(filter(str.isdigit, price_per_night)))
+                        price_value = float(
+                            "".join(filter(str.isdigit, price_per_night))
+                        )
                         total_price = price_value * days
                     except ValueError:
                         total_price = "N/A"
@@ -70,11 +75,9 @@ def search_hotels(city, check_in_date, days=5, adults=1):
                     "rating": hotel.get("overall_rating", "N/A"),
                     "price_per_night": price_per_night,
                     "total_price": total_price,
-                    "link": hotel.get("link", "N/A")
+                    "link": hotel.get("link", "N/A"),
                 }
                 hotel_list.append(hotel_info)
-
-
 
             return hotel_list
 
@@ -87,20 +90,28 @@ def search_hotels(city, check_in_date, days=5, adults=1):
         print(f"An error occurred: {e}")
         return None
 
+
 # Example usage
 if __name__ == "__main__":
     # Example 1: Search for hotels in Paris with default parameters
     print("Example 1: Default search for hotels in Paris")
-    paris_hotels = search_hotels("Paris", datetime.now() + timedelta(days=30), days=5, adults=2)
+    paris_hotels = search_hotels(
+        "Paris", datetime.now() + timedelta(days=30), days=5, adults=2
+    )
 
     # Example 2: Search for hotels in New York with custom check-in date and 4 adults
     print("\nExample 2: Search for hotels in New York for 4 adults")
-    ny_hotels = search_hotels("New York", datetime.now() + timedelta(days=15), days=7, adults=4)
+    ny_hotels = search_hotels(
+        "New York", datetime.now() + timedelta(days=15), days=7, adults=4
+    )
 
     # Example 3: Process the returned hotel list (if available)
     if paris_hotels:
         print("\nExample 3: Filtering hotels in Paris with rating >= 4.0")
-        high_rated_hotels = [hotel for hotel in paris_hotels if
-                             isinstance(hotel["rating"], float) and hotel["rating"] >= 4.0]
+        high_rated_hotels = [
+            hotel
+            for hotel in paris_hotels
+            if isinstance(hotel["rating"], float) and hotel["rating"] >= 4.0
+        ]
         for hotel in high_rated_hotels:
             print(f"High-rated Hotel: {hotel['name']} (Rating: {hotel['rating']})")

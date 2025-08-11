@@ -19,9 +19,9 @@ GOOGLE_API_KEY = os.environ["GOOGLE_API_KEY"]
 
 # 2. create the LLM (model name can be gemini-1.5, gemini-1.5-pro, etc, depending on availability)
 llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-pro",   # change if you have access to a different model
+    model="gemini-2.5-pro",  # change if you have access to a different model
     temperature=0.2,
-    api_key=GOOGLE_API_KEY           # some installs accept explicit api_key param
+    api_key=GOOGLE_API_KEY,  # some installs accept explicit api_key param
 )
 
 # 3. strict JSON prompt template
@@ -51,30 +51,40 @@ Rules:
 1) Output must be valid JSON parsable by json.loads().
 2) Numeric fields should have at most two decimals.
 3) If uncertain, set confidence < 0.6 and explain in assumptions.
-"""
+""",
 )
 
 chain = PROMPT | llm | StrOutputParser()
 
-def get_activity_options(destination: str, days: int = 1, n: int = 2,
-                         traveler_type: str = "mid-range", budget_per_day: float | None = None):
-    raw = chain.invoke({
-        "destination": destination,
-        "days": str(days),
-        "n": str(n),
-        "traveler_type": traveler_type,
-        "budget_per_day": "" if budget_per_day is None else str(budget_per_day),
-    })
+
+def get_activity_options(
+    destination: str,
+    days: int = 1,
+    n: int = 2,
+    traveler_type: str = "mid-range",
+    budget_per_day: float | None = None,
+):
+    raw = chain.invoke(
+        {
+            "destination": destination,
+            "days": str(days),
+            "n": str(n),
+            "traveler_type": traveler_type,
+            "budget_per_day": "" if budget_per_day is None else str(budget_per_day),
+        }
+    )
 
     # robust JSON extraction (strip surrounding text or backticks)
     s = raw.strip()
     try:
         start = s.index("{")
         end = s.rindex("}")
-        json_text = s[start:end+1]
+        json_text = s[start : end + 1]
         data = json.loads(json_text)
     except Exception as e:
-        raise ValueError(f"Failed to parse JSON from model output. Raw:\n{s}\nError: {e}")
+        raise ValueError(
+            f"Failed to parse JSON from model output. Raw:\n{s}\nError: {e}"
+        )
 
     acts = data.get("activity_options")
     if not isinstance(acts, list):
@@ -87,7 +97,10 @@ def get_activity_options(destination: str, days: int = 1, n: int = 2,
         a["confidence"] = float(a["confidence"])
     return acts
 
+
 # Example usage
 if __name__ == "__main__":
-    activities = get_activity_options("Bengaluru, India", days=2, n=2, traveler_type="budget")
+    activities = get_activity_options(
+        "Bengaluru, India", days=2, n=2, traveler_type="budget"
+    )
     print(json.dumps({"activity_options": activities}, indent=2))
