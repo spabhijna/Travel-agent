@@ -5,10 +5,20 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "airportsdata>=20250706",
+    "amadeus>=12.0.0",
+    "google-cloud-aiplatform>=1.108.0",
+    "google-generativeai==0.8.2",
+    "google-search-results>=2.4.2",
     "graphviz>=0.21",
     "ipython>=9.4.0",
+    "langchain>=0.3.27",
+    "langchain-google-genai>=2.0.10",
+    "langchain-google-vertexai>=2.0.28",
     "langgraph>=0.6.3",
     "pydantic>=2.11.7",
+    "python-dotenv>=1.1.1",
     "requests>=2.32.4",
+    "ruff>=0.12.8",
     "typing-extensions>=4.14.1",
 ]

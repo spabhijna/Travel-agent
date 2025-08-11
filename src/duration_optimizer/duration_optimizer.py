@@ -1,4 +1,3 @@
-
 def optimize_duration(filtered_combinations: dict, days: int):
     """
     Optimize the duration of travel plans based on filtered combinations.
