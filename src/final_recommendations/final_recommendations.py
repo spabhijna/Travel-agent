@@ -1,5 +1,6 @@
 from typing import Dict
 
+
 def get_final_recommendations(best_combinations: Dict):
     """
     Format the best combinations into final travel recommendations.
@@ -13,15 +14,15 @@ def get_final_recommendations(best_combinations: Dict):
             "destination": combination["flight"]["destination"],
             "itinerary": {
                 "flight": f"{combination['flight']['airline']} - ${combination['flight']['price']} "
-                          f"({combination['flight']['departure']} to {combination['flight']['arrival']})",
+                f"({combination['flight']['departure']} to {combination['flight']['arrival']})",
                 "hotel": f"{combination['hotel']['name']} - ${combination['hotel']['total_price']} "
-                         f"for {combination['duration']} days",
+                f"for {combination['duration']} days",
                 "activity": f"{combination['activity']['name']} - ${combination['activity']['total_price']} "
-                           f"for {combination['duration']} days",
+                f"for {combination['duration']} days",
             },
             "total_cost": f"${combination['total_cost']}",
             "duration": f"{combination['duration']} days",
-            "currency": "USD"
+            "currency": "USD",
         }
         final_recommendations.append(recommendation)
 
