@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CopilotDiffPersistence">
+    <option name="pendingDiffs">
+      <map>
+        <entry key="$PROJECT_DIR$/.gitignore">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/.gitignore" />
+              <option name="originalContent" value="# Python-generated files&#10;__pycache__/&#10;*.py[oc]&#10;build/&#10;dist/&#10;wheels/&#10;*.egg-info&#10;&#10;# Virtual environments&#10;.venv&#10;&#10;# Add patterns to ignore sensitive files, e.g.:&#10;.env&#10;config/secrets.json&#10;" />
+              <option name="updatedContent" value="# Python-generated files&#10;__pycache__/&#10;*.py[oc]&#10;build/&#10;dist/&#10;wheels/&#10;*.egg-info&#10;&#10;# Virtual environments&#10;.venv&#10;&#10;# Add patterns to ignore sensitive files, e.g.:&#10;**/.env&#10;config/secrets.json" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/LICENSE">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/LICENSE" />
+              <option name="updatedContent" value="MIT License&#10;&#10;Copyright (c) [year] [your name]&#10;&#10;Permission is hereby granted, free of charge, to any person obtaining a copy...&#10;// ...license text...&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/README.md">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/README.md" />
+              <option name="updatedContent" value="# Project Name&#10;&#10;## About&#10;&#10;A clear description of your project. Ensure no sensitive details have been disclosed.&#10;&#10;## Installation/Setup Instructions&#10;&#10;1. Step 1 of the installation/setup process.&#10;2. Step 2 of the installation/setup process.&#10;3. Step 3 of the installation/setup process.&#10;&#10;## Note&#10;&#10;This repository is public. Be mindful of the information you choose to include in your commits and issues." />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/git-filter-repo-instructions.md">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/git-filter-repo-instructions.md" />
+              <option name="updatedContent" value="# Remove Sensitive Data with git-filter-repo&#10;&#10;1. **Back up your repository**  &#10;   E.g., run:  &#10;   `cp -r .git .git-backup`&#10;&#10;2. **Install git-filter-repo**  &#10;   Follow the instructions at: https://github.com/newren/git-filter-repo&#10;&#10;3. **Create a file with replacement rules**  &#10;   See `/Volumes/Code/travel-agent/sensitive-data.txt` for an example.&#10;&#10;4. **Run the command to purge sensitive data:**  &#10;   Run in your repository root:  &#10;   `git filter-repo --replace-text ../travel-agent/sensitive-data.txt`&#10;&#10;5. **Force push the rewritten history:**  &#10;   `git push --force --all` and `git push --force --tags`&#10;" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+        <entry key="$PROJECT_DIR$/sensitive-data.txt">
+          <value>
+            <PendingDiffInfo>
+              <option name="filePath" value="$PROJECT_DIR$/sensitive-data.txt" />
+            </PendingDiffInfo>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
